@@ -1,0 +1,21 @@
+name: GhiAm
+options:
+  bundleIdPrefix: com.example
+targets:
+  GhiAm:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [Sources]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Ghi Âm
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSMicrophoneUsageDescription: Ứng dụng cần micro để ghi âm cuộc họp.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ghiam
