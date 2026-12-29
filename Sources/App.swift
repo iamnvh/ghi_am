@@ -93,13 +93,22 @@ final class Recorder: NSObject, ObservableObject, AVAudioPlayerDelegate {
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { playing = nil }
 
     func delete(_ offsets: IndexSet) {
-        for i in offsets { try? FileManager.default.removeItem(at: files[i]) }
+        for i in offsets {
+            let base = files[i].deletingPathExtension()
+            for ext in ["m4a", "txt", "summary.txt"] {
+                try? FileManager.default.removeItem(at: base.appendingPathExtension(ext))
+            }
+        }
         reload()
     }
 }
 
+struct Item: Identifiable { let id: URL }
+
 struct ContentView: View {
     @StateObject private var rec = Recorder()
+    @State private var selected: Item?
+    @State private var showKeys = false
 
     var body: some View {
         NavigationStack {
@@ -112,6 +121,8 @@ struct ContentView: View {
                         }
                         .disabled(rec.isRecording)
                         Spacer()
+                        Button { selected = Item(id: url) } label: { Image(systemName: "doc.text") }
+                            .disabled(rec.isRecording)
                         ShareLink(item: url) { Image(systemName: "square.and.arrow.up") }
                     }
                     .buttonStyle(.borderless)
@@ -119,6 +130,9 @@ struct ContentView: View {
                 .onDelete(perform: rec.delete)
             }
             .navigationTitle("Bản ghi")
+            .toolbar { Button { showKeys = true } label: { Image(systemName: "key") } }
+            .sheet(item: $selected) { DetailView(audio: $0.id) }
+            .sheet(isPresented: $showKeys) { KeysView() }
             .safeAreaInset(edge: .bottom) { controls }
         }
     }
